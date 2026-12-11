@@ -100,6 +100,7 @@
     const totalEl = calc.querySelector("[data-s-total]");
     let shown = 0;
     const animateTo = (v) => {
+      if (v <= 0) { totalEl.textContent = "уточнить"; shown = 0; return; } // цен нет - не показываем «0 ₽»
       if (reduce) { totalEl.textContent = rub(v); shown = v; return; }
       const from = shown, t0 = performance.now();
       const step = (t) => { const k = Math.min(1, (t - t0) / 280); totalEl.textContent = rub(from + (v - from) * k); if (k < 1) requestAnimationFrame(step); else shown = v; };
@@ -125,7 +126,7 @@
       const min = +calc.dataset.min || 0; let minNote = "";
       if (min && total < min) { total = min; minNote = " (" + calc.dataset.minNote + ")"; }
       animateTo(total);
-      setMessage(calc.dataset.message.replace("{выбор}", picks.join(", ")).replace("{итого}", rub(total) + minNote));
+      setMessage(calc.dataset.message.replace("{выбор}", picks.join(", ")).replace("{итого}", (total > 0 ? rub(total) : "уточнить") + minNote));
     };
     calc.addEventListener("input", update); calc.addEventListener("change", update); update();
   }
